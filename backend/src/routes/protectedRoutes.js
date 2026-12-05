@@ -1,0 +1,15 @@
+
+import express from "express";
+import { verifyToken } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+
+router.get("/dashboard", verifyToken, (req, res) => {
+    res.status(200).json({
+        message: "Welcome to EduTrack Dashboard!",
+        user: req.user
+    });
+});
+
+export default router;
