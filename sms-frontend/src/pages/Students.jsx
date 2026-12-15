@@ -13,7 +13,8 @@ function Students() {
 
     const [formData, setFormData] = useState({
         name: "",
-        email: ""
+        email: "",
+        password: ""
     });
 
     const fetchStudents = async () => {
@@ -44,7 +45,11 @@ function Students() {
     };
 
     const resetForm = () => {
-        setFormData({ name: "", email: "" });
+        setFormData({
+            name: "",
+            email: "",
+            password: ""
+        });
         setEditingId(null);
         setShowForm(false);
     };
@@ -54,23 +59,38 @@ function Students() {
         setError("");
         setMessage("");
 
-        if (!formData.name.trim() || !formData.email.trim()) {
+        const name = formData.name.trim();
+        const email = formData.email.trim().toLowerCase();
+
+        if (!name || !email) {
             setError("Please enter both name and email.");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setError("Please enter a valid email address.");
             return;
         }
 
         try {
             if (editingId) {
                 await api.put(`/students/${editingId}`, {
-                    name: formData.name.trim(),
-                    email: formData.email.trim()
+                    name,
+                    email
                 });
                 setMessage("Student updated successfully.");
             } else {
+                if (formData.password.length < 8) {
+                    setError("Password must be at least 8 characters.");
+                    return;
+                }
+
                 await api.post("/students", {
-                    name: formData.name.trim(),
-                    email: formData.email.trim()
+                    name,
+                    email,
+                    password: formData.password
                 });
+
                 setMessage("Student added successfully.");
             }
 
@@ -88,7 +108,8 @@ function Students() {
         setEditingId(student.id);
         setFormData({
             name: student.name,
-            email: student.email
+            email: student.email,
+            password: ""
         });
         setShowForm(true);
         setError("");
@@ -167,6 +188,21 @@ function Students() {
                                 required
                             />
                         </div>
+
+                        {!editingId && (
+                            <div style={styles.field}>
+                                <label>Password</label>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="Minimum 8 characters"
+                                    minLength="8"
+                                    required
+                                />
+                            </div>
+                        )}
 
                         <button type="submit" style={styles.addButton}>
                             {editingId ? "Update Student" : "Save Student"}
