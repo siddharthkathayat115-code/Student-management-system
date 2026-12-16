@@ -1,12 +1,23 @@
 import express from "express";
-import { getStudents, getStudent, editStudent, removeStudent } from "../controllers/studentController.js";
-import { verifyToken, verifyAdmin } from "../middleware/authMiddleware.js";
+import {
+    getStudents,
+    getStudent,
+    addStudent,
+    editStudent,
+    removeStudent
+} from "../controllers/studentController.js";
+import { verifyToken, authorizeRoles } from "../middleware/authMiddleware.js";
+import { validateCreateStudent, validateUpdateStudent } from "../middleware/validationMiddleware.js";
 
 const router = express.Router();
 
-router.get("/students", verifyToken, verifyAdmin, getStudents);
-router.get("/students/:id", verifyToken, verifyAdmin, getStudent);
-router.put("/students/:id", verifyToken, verifyAdmin, editStudent);
-router.delete("/students/:id", verifyToken, verifyAdmin, removeStudent);
+// RBAC: every student route is admin only
+router.use("/students", verifyToken, authorizeRoles("admin"));
+
+router.get("/students", getStudents);
+router.get("/students/:id", getStudent);
+router.post("/students", validateCreateStudent, addStudent);
+router.put("/students/:id", validateUpdateStudent, editStudent);
+router.delete("/students/:id", removeStudent);
 
 export default router;

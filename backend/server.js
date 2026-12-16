@@ -8,6 +8,7 @@ import createTables from "./src/config/initDb.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import protectedRoutes from "./src/routes/protectedRoutes.js";
 import studentRoutes from "./src/routes/studentRoutes.js";
+import courseRoutes from "./src/routes/courseRoutes.js";
 
 import { corsMiddleware } from "./src/middleware/corsMiddleware.js";
 import { notFound, errorHandler } from "./src/middleware/errorMiddleware.js";
@@ -27,6 +28,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api", protectedRoutes);
 app.use("/api", studentRoutes);
+app.use("/api", courseRoutes);
 
 app.get("/", (req, res) => {
     res.send("EduTrack SMS Backend is running!");
