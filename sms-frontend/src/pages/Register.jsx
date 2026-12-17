@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
 import { validateName, validateEmail, validatePassword, onlyErrors } from "../utils/validators";
 import { getErrorMessage } from "../utils/format";
+import Logo from "../components/Logo";
 
 export default function Register() {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", role: "student" });
@@ -48,15 +49,15 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-side">
-        <h1>Student<br />Management<br /><span>System</span></h1>
-        <p>Create your account to access your dashboard.</p>
-        <div className="auth-art">🎓📚</div>
+        <Link to="/" className="auth-brand"><Logo light /></Link>
+        <div className="auth-side-content"><span className="eyebrow eyebrow-light">JOIN EDUTRACK</span><h1>Start your<br /><span>learning</span><br />journey here.</h1><p>Create your account to access your personal academic workspace and stay connected.</p><div className="auth-points"><span>Secure account access</span><span>One organised platform</span></div></div>
+        <div className="auth-side-footer">STUDENT MANAGEMENT SYSTEM <span>•</span> EDUTRACK</div>
       </div>
 
       <div className="auth-panel">
         <form className="auth-card" onSubmit={handleSubmit} noValidate>
           <div className="auth-head">
-            <span className="auth-cap">🎓</span>
+            <span className="auth-form-label">EDUTRACK ACCOUNT</span>
             <h2>Create your account</h2>
             <p>Register to get started</p>
           </div>
