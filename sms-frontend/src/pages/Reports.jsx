@@ -1,4 +1,5 @@
 import { useAuth } from "../context/AuthContext";
+import Icon from "../components/Icon";
 
 // Static page (no API yet). Admin sees statistics, student sees grades.
 const enrollment = [
@@ -44,9 +45,9 @@ export default function Reports() {
       <p className="muted">Insights and statistics about students and courses.</p>
 
       <div className="stats">
-        <div className="stat"><span className="stat-icon blue">👥</span><div><small>Total Students</small><strong>120</strong></div></div>
-        <div className="stat"><span className="stat-icon green">🎓</span><div><small>Active Students</small><strong>110</strong></div></div>
-        <div className="stat"><span className="stat-icon orange">🚫</span><div><small>Inactive Students</small><strong>10</strong></div></div>
+        <div className="stat"><span className="stat-icon blue"><Icon name="users" /></span><div><small>Total Students</small><strong>120</strong></div></div>
+        <div className="stat"><span className="stat-icon green"><Icon name="graduation" /></span><div><small>Active Students</small><strong>110</strong></div></div>
+        <div className="stat"><span className="stat-icon amber"><Icon name="chart" /></span><div><small>Inactive Students</small><strong>10</strong></div></div>
       </div>
 
       <div className="panel">
