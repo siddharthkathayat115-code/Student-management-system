@@ -1,3 +1,5 @@
+import { removeFile } from "../utils/removeFile.js";
+import { updateUserProfilePicture } from "../models/userModel.js";
 
 import bcrypt from "bcryptjs";
 
@@ -70,6 +72,9 @@ export const getStudent = async (req, res) => {
 export const addStudent = async (req, res) => {
     try {
         const { name, email, phone, password } = req.body;
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: "A profile picture is required" });
+        }
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
@@ -79,6 +84,7 @@ export const addStudent = async (req, res) => {
             hashedPassword,
             phone
         );
+        await updateUserProfilePicture(student.id, "student", `/uploads/${req.file.filename}`);
 
         return res.status(201).json({
             success: true,
@@ -87,6 +93,7 @@ export const addStudent = async (req, res) => {
         });
     } catch (error) {
         console.error("Create student error:", error.message);
+        await removeFile(req.file?.filename);
 
         if (error.code === "23505") {
             return res.status(409).json({
@@ -168,6 +175,8 @@ export const removeStudent = async (req, res) => {
                 message: "Student not found"
             });
         }
+
+        await removeFile(student.profile_picture);
 
         return res.status(200).json({
             success: true,
