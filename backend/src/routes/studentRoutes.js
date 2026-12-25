@@ -1,16 +1,53 @@
 
 import express from "express";
-import { verifyToken } from "../middleware/authMiddleware.js";
+
+import {
+    getStudents,
+    getStudent,
+    addStudent,
+    editStudent,
+    removeStudent
+} from "../controllers/studentController.js";
+
+import {
+    verifyToken,
+    verifyAdmin
+} from "../middleware/authMiddleware.js";
+
+import {
+    validateCreateStudent,
+    validateUpdateStudent
+} from "../middleware/validationMiddleware.js";
+
+import { uploadProfilePicture } from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
-// Protected dashboard route
-router.get("/dashboard", verifyToken, (req, res) => {
-    return res.status(200).json({
-        success: true,
-        message: "Dashboard data retrieved successfully",
-        user: req.user
-    });
-});
+// All student management routes require administrator access
+router.use("/students", verifyToken, verifyAdmin);
+
+// Get all students
+router.get("/students", getStudents);
+
+// Get student by ID
+router.get("/students/:id", getStudent);
+
+// Create student
+router.post(
+    "/students",
+    uploadProfilePicture,
+    validateCreateStudent,
+    addStudent
+);
+
+// Update student
+router.put(
+    "/students/:id",
+    validateUpdateStudent,
+    editStudent
+);
+
+// Delete student
+router.delete("/students/:id", removeStudent);
 
 export default router;
