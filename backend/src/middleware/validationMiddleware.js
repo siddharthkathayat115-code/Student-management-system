@@ -1,3 +1,4 @@
+import { removeFile } from "../utils/removeFile.js";
 
 // Server-side validation middleware
 
@@ -49,12 +50,14 @@ const collect = (checks) => {
     return errors;
 };
 
-const reject = (res, errors) =>
-    res.status(400).json({
+const reject = (res, errors) => {
+    removeFile(res.req.file?.filename);
+    return res.status(400).json({
         success: false,
         message: Object.values(errors)[0],
         errors
     });
+};
 
 // Public registration always creates a Student account
 export const validateRegister = (req, res, next) => {
