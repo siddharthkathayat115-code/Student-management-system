@@ -65,6 +65,9 @@ const createTables = async () => {
                 UNIQUE(student_id, course_id, attendance_date)
             );
 
+            ALTER TABLE assignments ADD COLUMN IF NOT EXISTS file_url TEXT;
+            ALTER TABLE submissions ADD COLUMN IF NOT EXISTS file_url TEXT;
+
             ALTER TABLE students
             ADD COLUMN IF NOT EXISTS profile_picture TEXT;
 
