@@ -6,11 +6,12 @@ import { getErrorMessage } from "../utils/format";
 import Logo from "../components/Logo";
 
 export default function Register() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", role: "student" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [photo, setPhoto] = useState(null);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -27,6 +28,7 @@ export default function Register() {
       email: validateEmail(form.email),
       password: validatePassword(form.password),
       confirm: form.password !== form.confirm ? "Passwords do not match" : "",
+      photo: !photo ? "A profile picture is required" : photo.size > 2 * 1024 * 1024 ? "Picture must be under 2 MB" : "",
       agree: agree ? "" : "Please accept the Terms and Conditions",
     });
     setErrors(found);
@@ -34,8 +36,12 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const { confirm, ...payload } = form;
-      await api.post("/auth/register", { ...payload, name: form.name.trim(), email: form.email.trim() });
+      const data = new FormData();
+      data.append("name", form.name.trim());
+      data.append("email", form.email.trim());
+      data.append("password", form.password);
+      data.append("profilePicture", photo);
+      await api.post("/auth/register", data);
       navigate("/login");
     } catch (err) {
       // The backend can also send errors for each field
@@ -71,12 +77,9 @@ export default function Register() {
           <label htmlFor="email">Email Address</label>
           <input id="email" name="email" type="email" placeholder="Enter your email address" value={form.email} onChange={handleChange} aria-invalid={Boolean(errors.email)} />
           {errors.email && <span className="field-error">{errors.email}</span>}
-
-          <label htmlFor="role">Role</label>
-          <select id="role" name="role" value={form.role} onChange={handleChange}>
-            <option value="student">Student</option>
-            <option value="admin">Admin</option>
-          </select>
+          <label htmlFor="photo">Profile picture</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files[0] || null)} />
+          {errors.photo && <span className="field-error">{errors.photo}</span>}
 
           <div className="two-col">
             <div>
