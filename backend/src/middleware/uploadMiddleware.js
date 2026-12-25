@@ -58,3 +58,16 @@ const upload = multer({
 });
 
 export const uploadProfilePicture = upload.single("profilePicture");
+
+// Assignment and submission files
+export const uploadDocument = multer({
+    storage: multer.diskStorage({
+        destination: uploadDirectory,
+        filename: (req, file, cb) => cb(null, `doc-${randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
+    }),
+    fileFilter: (req, file, cb) => {
+        if (/\.(pdf|docx|zip|png|jpe?g)$/i.test(file.originalname)) return cb(null, true);
+        cb(Object.assign(new Error("Only PDF, DOCX, ZIP, JPG and PNG files are allowed."), { statusCode: 400 }));
+    },
+    limits: { fileSize: 5 * 1024 * 1024 }
+}).single("file");
