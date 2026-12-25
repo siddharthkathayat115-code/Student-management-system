@@ -573,3 +573,21 @@ td { color: #5f6f86; font-size: .82rem; }
   .profile-card-wide { grid-column: auto; }
   .announcement-item time { font-size: .72rem; }
 }
+
+/* Sprint 5 */
+.hero-image { width: 100%; height: auto; border-radius: 4px; }
+img.user-avatar { object-fit: cover; border-radius: 50%; width: 36px; height: 36px; }
+.profile-block, .assignment-form, .assignment .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.profile-block, .assignment-form, .assignment { margin-bottom: 1rem; }
+.profile-photo { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; }
+.assignment .row { margin-top: .75rem; }
+.assignment-form input, .assignment-form select, .assignment input { flex: 1 1 200px; padding: .6rem; border: 1px solid var(--border); border-radius: 6px; font: inherit; max-width: 100%; }
+.main, .content { min-width: 0; }
+.content { width: 100%; max-width: none; }
+.panel { overflow-x: auto; }
+.feature { border-radius: 0; border-width: 2px 0 0; border-color: var(--navy); box-shadow: none; background: transparent; }
+.feature:hover { transform: none; box-shadow: none; }
+@media (min-width: 1600px) {
+  html { font-size: 112.5%; }
+  .hero, .section, .navbar { padding-left: 6%; padding-right: 6%; }
+}

@@ -2,11 +2,13 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
 import Icon from "./Icon";
+import { fileUrl } from "../utils/files";
 
 const adminMenu = [
   { to: "/dashboard", label: "Dashboard", icon: "grid" },
   { to: "/students", label: "Students", icon: "users" },
   { to: "/courses", label: "Courses", icon: "book" },
+  { to: "/assignments", label: "Assignments", icon: "clipboard" },
   { to: "/reports", label: "Reports", icon: "chart" },
   { to: "/settings", label: "Settings", icon: "settings" },
 ];
@@ -35,10 +37,9 @@ export default function DashboardLayout() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <input className="workspace-search" placeholder={isAdmin ? "Search students, courses..." : "Search assignments, courses..."} aria-label="Search" />
+          <span />
           <div className="topbar-right">
-            <span className="notification-icon" aria-label="Notifications"><Icon name="bell" size={22} /><b>3</b></span>
-            <div className="user-chip"><span className="user-avatar">{initials}</span><b>{user.name} · {isAdmin ? "Admin" : "Student"}</b></div>
+            <div className="user-chip">{user.profile_picture ? <img className="user-avatar" src={fileUrl(user.profile_picture)} alt="" /> : <span className="user-avatar">{initials}</span>}<b>{user.name}</b></div>
           </div>
         </header>
         <div className="content"><Outlet /></div>

@@ -35,7 +35,7 @@ export default function App() {
         {/* RBAC: admin only */}
         <Route path="/students" element={<RoleRoute roles={["admin"]}><Students /></RoleRoute>} />
         {/* RBAC: student only */}
-        <Route path="/assignments" element={<RoleRoute roles={["student"]}><Assignments /></RoleRoute>} />
+        <Route path="/assignments" element={<Assignments />} />
 
         <Route path="/unauthorized" element={<Unauthorized />} />
       </Route>

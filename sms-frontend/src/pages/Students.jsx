@@ -15,6 +15,7 @@ export default function Students() {
   const [message, setMessage] = useState({ type: "", text: "" });
 
   const [modal, setModal] = useState(null); // null | { mode: "add" | "edit", id }
+  const [photo, setPhoto] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -39,6 +40,7 @@ export default function Students() {
 
   const openAdd = () => {
     setForm(emptyForm);
+    setPhoto(null);
     setErrors({});
     setFormError("");
     setModal({ mode: "add" });
@@ -72,11 +74,15 @@ export default function Students() {
     });
     setErrors(found);
     if (Object.keys(found).length) return;
+    if (isAdd && !photo) return setFormError("A profile picture is required");
 
     setSaving(true);
     try {
       if (isAdd) {
-        await api.post("/students", form);
+        const data = new FormData();
+        Object.entries(form).forEach(([k, v]) => data.append(k, v));
+        data.append("profilePicture", photo);
+        await api.post("/students", data);
         setMessage({ type: "success", text: "Student added successfully" });
       } else {
         await api.put(`/students/${modal.id}`, { name: form.name, email: form.email, phone: form.phone });
@@ -184,6 +190,8 @@ export default function Students() {
                 <label htmlFor="s-password">Password</label>
                 <input id="s-password" name="password" type="password" value={form.password} onChange={handleChange} aria-invalid={Boolean(errors.password)} />
                 {errors.password && <span className="field-error">{errors.password}</span>}
+                <label htmlFor="s-photo">Profile picture</label>
+                <input id="s-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files[0] || null)} />
                 <span className="hint">At least 6 characters, with a letter and a number.</span>
               </>
             )}
