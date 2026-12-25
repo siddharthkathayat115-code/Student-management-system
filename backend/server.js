@@ -1,4 +1,5 @@
 
+import path from "path";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -17,23 +18,24 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-app.use(
-    cors({
-        origin: [
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:5175",
-            "http://localhost:5176"
-        ],
-        credentials: true,
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization"]
-    })
-);
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175",
+        "http://localhost:5176"
+    ],
+    credentials: true
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.use(
+    "/uploads",
+    express.static(path.resolve(process.cwd(), "uploads"))
+);
 
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -52,8 +54,7 @@ app.get("/db-test", async (req, res) => {
             time: result.rows[0].now
         });
     } catch (error) {
-        console.error("Database test error:", error.message);
-
+        console.error(error.message);
         res.status(500).json({
             success: false,
             message: "Database connection failed"
@@ -76,9 +77,9 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
     console.error("Server error:", err.message);
 
-    res.status(500).json({
+    res.status(err.statusCode || 500).json({
         success: false,
-        message: "Internal server error"
+        message: err.message || "Internal server error"
     });
 });
 
