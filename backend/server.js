@@ -13,6 +13,8 @@ import protectedRoutes from "./src/routes/protectedRoutes.js";
 import studentRoutes from "./src/routes/studentRoutes.js";
 import courseRoutes from "./src/routes/courseRoutes.js";
 
+import assignmentRoutes from "./src/routes/assignmentRoutes.js";
+
 dotenv.config();
 
 const app = express();
@@ -66,6 +68,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api", protectedRoutes);
 app.use("/api", studentRoutes);
 app.use("/api", courseRoutes);
+app.use("/api", assignmentRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
@@ -77,7 +80,7 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
     console.error("Server error:", err.message);
 
-    res.status(err.statusCode || 500).json({
+    res.status(err.statusCode || (err.code?.startsWith("LIMIT_") ? 400 : 500)).json({
         success: false,
         message: err.message || "Internal server error"
     });
