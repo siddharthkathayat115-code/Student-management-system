@@ -60,9 +60,16 @@ const createTables = async () => {
                 student_id INTEGER REFERENCES students(id) ON DELETE CASCADE,
                 course_id INTEGER REFERENCES courses(id) ON DELETE CASCADE,
                 attendance_date DATE DEFAULT CURRENT_DATE,
-                status VARCHAR(20) NOT NULL CHECK (status IN ('Present', 'Absent', 'Late')),
+                status VARCHAR(20) NOT NULL
+                    CHECK (status IN ('Present', 'Absent', 'Late')),
                 UNIQUE(student_id, course_id, attendance_date)
             );
+
+            ALTER TABLE students
+            ADD COLUMN IF NOT EXISTS profile_picture TEXT;
+
+            ALTER TABLE admins
+            ADD COLUMN IF NOT EXISTS profile_picture TEXT;
         `);
 
         console.log("EduTrack database tables created successfully!");
