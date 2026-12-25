@@ -1,10 +1,12 @@
+
 import express from "express";
 
 import {
     registerUser,
     loginUser,
     logout,
-    me
+    me,
+    updateProfilePicture
 } from "../controllers/authController.js";
 
 import { verifyToken } from "../middleware/authMiddleware.js";
@@ -14,18 +16,30 @@ import {
     validateLogin
 } from "../middleware/validationMiddleware.js";
 
+import {
+    uploadProfilePicture
+} from "../middleware/uploadMiddleware.js";
+
 const router = express.Router();
 
-// Public registration
-router.post("/register", validateRegister, registerUser);
+router.post(
+    "/register",
+    uploadProfilePicture,
+    validateRegister,
+    registerUser
+);
 
-// Public login
 router.post("/login", validateLogin, loginUser);
 
-// Authenticated user information
 router.get("/me", verifyToken, me);
 
-// Logout
+router.patch(
+    "/me/profile-picture",
+    verifyToken,
+    uploadProfilePicture,
+    updateProfilePicture
+);
+
 router.post("/logout", verifyToken, logout);
 
 export default router;
