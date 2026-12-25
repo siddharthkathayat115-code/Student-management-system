@@ -1,115 +1,94 @@
-
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+
 import {
     createUser,
     findUserByEmail,
     findUserById
 } from "../models/userModel.js";
 
-// POST /api/auth/register
-// Public registration always creates a Student account.
+// Register a new student
 export const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
         if (!name || !email || !password) {
             return res.status(400).json({
-                message: "Please provide name, email and password"
+                success: false,
+                message: "Name, email and password are required"
             });
         }
 
-        const cleanName = name.trim();
-        const cleanEmail = email.trim().toLowerCase();
-
-        if (!cleanName || !cleanEmail) {
-            return res.status(400).json({
-                message: "Name and email cannot be empty"
-            });
-        }
-
-        if (password.length < 6) {
-            return res.status(400).json({
-                message: "Password must be at least 6 characters"
-            });
-        }
-
-        // Never trust the role sent by the frontend.
-        const role = "student";
-
-        const existingUser = await findUserByEmail(cleanEmail, role);
+        const existingUser = await findUserByEmail(email, "student");
 
         if (existingUser) {
             return res.status(409).json({
-                message: "Email already registered"
+                success: false,
+                message: "Email is already registered"
             });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 12);
 
         const user = await createUser(
-            cleanName,
-            cleanEmail,
+            name,
+            email,
             hashedPassword,
-            role
+            "student"
         );
 
         return res.status(201).json({
+            success: true,
             message: "Registration successful",
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role,
-                createdAt: user.created_at
-            }
+            user
         });
-
     } catch (error) {
-        console.error("Registration error:", error);
+        console.error("Registration error:", error.message);
 
         return res.status(500).json({
-            message: "Server error during registration"
+            success: false,
+            message: "Registration failed"
         });
     }
 };
 
-
-// POST /api/auth/login
+// Login as admin or student
 export const loginUser = async (req, res) => {
     try {
         const { email, password, role } = req.body;
 
         if (!email || !password || !role) {
             return res.status(400).json({
-                message: "Please provide email, password and role"
+                success: false,
+                message: "Email, password and role are required"
             });
         }
 
         if (!["admin", "student"].includes(role)) {
             return res.status(400).json({
-                message: "Invalid role"
+                success: false,
+                message: "Invalid user role"
             });
         }
 
-        const cleanEmail = email.trim().toLowerCase();
-
-        const user = await findUserByEmail(cleanEmail, role);
+        const user = await findUserByEmail(email, role);
 
         if (!user) {
-            return res.status(404).json({
-                message: "User not found"
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
             });
         }
 
-        const isMatch = await bcrypt.compare(
+        const passwordMatches = await bcrypt.compare(
             password,
             user.password
         );
 
-        if (!isMatch) {
+        if (!passwordMatches) {
             return res.status(401).json({
-                message: "Invalid password"
+                success: false,
+                message: "Invalid email or password"
             });
         }
 
@@ -120,7 +99,6 @@ export const loginUser = async (req, res) => {
         const token = jwt.sign(
             {
                 id: user.id,
-                email: user.email,
                 role: user.role
             },
             process.env.JWT_SECRET,
@@ -128,28 +106,27 @@ export const loginUser = async (req, res) => {
         );
 
         return res.status(200).json({
+            success: true,
             message: "Login successful",
             token,
             user: {
                 id: user.id,
                 name: user.name,
                 email: user.email,
-                role: user.role,
-                createdAt: user.created_at
+                role: user.role
             }
         });
-
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("Login error:", error.message);
 
         return res.status(500).json({
-            message: "Server error during login"
+            success: false,
+            message: "Login failed"
         });
     }
 };
 
-
-// GET /api/auth/me
+// Get currently authenticated user
 export const me = async (req, res) => {
     try {
         const user = await findUserById(
@@ -158,34 +135,30 @@ export const me = async (req, res) => {
         );
 
         if (!user) {
-            return res.status(401).json({
-                message: "User no longer exists"
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
             });
         }
 
         return res.status(200).json({
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                createdAt: user.created_at
-            }
+            success: true,
+            user
         });
-
     } catch (error) {
-        console.error("Me error:", error);
+        console.error("Get user error:", error.message);
 
         return res.status(500).json({
-            message: "Server error while loading user"
+            success: false,
+            message: "Unable to retrieve user information"
         });
     }
 };
 
-
-// POST /api/auth/logout
-export const logout = (req, res) => {
+// Logout
+export const logout = async (req, res) => {
     return res.status(200).json({
-        message: "Logged out successfully"
+        success: true,
+        message: "Logout successful"
     });
 };

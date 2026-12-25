@@ -1,13 +1,31 @@
 import express from "express";
-import { registerUser, loginUser, me, logout } from "../controllers/authController.js";
+
+import {
+    registerUser,
+    loginUser,
+    logout,
+    me
+} from "../controllers/authController.js";
+
 import { verifyToken } from "../middleware/authMiddleware.js";
-import { validateRegister, validateLogin } from "../middleware/validationMiddleware.js";
+
+import {
+    validateRegister,
+    validateLogin
+} from "../middleware/validationMiddleware.js";
 
 const router = express.Router();
 
+// Public registration
 router.post("/register", validateRegister, registerUser);
+
+// Public login
 router.post("/login", validateLogin, loginUser);
-router.post("/logout", logout);
+
+// Authenticated user information
 router.get("/me", verifyToken, me);
+
+// Logout
+router.post("/logout", verifyToken, logout);
 
 export default router;
