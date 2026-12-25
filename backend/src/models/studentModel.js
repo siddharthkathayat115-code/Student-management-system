@@ -1,50 +1,60 @@
 
-import express from "express";
+import pool from "../config/db.js";
 
-import {
-    getStudents,
-    getStudent,
-    addStudent,
-    editStudent,
-    removeStudent
-} from "../controllers/studentController.js";
-
-import {
-    verifyToken,
-    verifyAdmin
-} from "../middleware/authMiddleware.js";
-
-import {
-    validateCreateStudent,
-    validateUpdateStudent
-} from "../middleware/validationMiddleware.js";
-
-const router = express.Router();
-
-// All student management routes require administrator access
-router.use(verifyToken, verifyAdmin);
+const COLUMNS = "id, name, email, phone, profile_picture, created_at";
 
 // Get all students
-router.get("/students", getStudents);
+export const getAllStudents = async () => {
+    const result = await pool.query(
+        `SELECT ${COLUMNS} FROM students ORDER BY id ASC`
+    );
 
-// Get student by ID
-router.get("/students/:id", getStudent);
+    return result.rows;
+};
+
+// Get one student
+export const getStudentById = async (id) => {
+    const result = await pool.query(
+        `SELECT ${COLUMNS} FROM students WHERE id = $1`,
+        [id]
+    );
+
+    return result.rows[0];
+};
 
 // Create student
-router.post(
-    "/students",
-    validateCreateStudent,
-    addStudent
-);
+export const createStudent = async (name, email, password, phone) => {
+    const result = await pool.query(
+        `INSERT INTO students (name, email, password, phone)
+         VALUES ($1, $2, $3, $4)
+         RETURNING ${COLUMNS}`,
+        [name, email, password, phone || null]
+    );
+
+    return result.rows[0];
+};
 
 // Update student
-router.put(
-    "/students/:id",
-    validateUpdateStudent,
-    editStudent
-);
+export const updateStudent = async (id, name, email, phone) => {
+    const result = await pool.query(
+        `UPDATE students
+         SET name = $1, email = $2, phone = $3
+         WHERE id = $4
+         RETURNING ${COLUMNS}`,
+        [name, email, phone || null, id]
+    );
+
+    return result.rows[0];
+};
 
 // Delete student
-router.delete("/students/:id", removeStudent);
+export const deleteStudent = async (id) => {
+    const result = await pool.query(
+        `DELETE FROM students
+         WHERE id = $1
+         RETURNING id, name, email`,
+        [id]
+    );
 
-export default router;
+    return result.rows[0];
+};
