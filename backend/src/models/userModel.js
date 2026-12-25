@@ -1,31 +1,64 @@
 import pool from "../config/db.js";
 
-// Admins and students live in separate tables
-const tableFor = (role) => (role === "admin" ? "admins" : "students");
+// Select the correct table based on user role
+const tableFor = (role) => {
+    if (role === "admin") return "admins";
+    if (role === "student") return "students";
 
+    throw new Error("Invalid user role");
+};
+
+// Create a user
 export const createUser = async (name, email, password, role) => {
+    const table = tableFor(role);
+
     const result = await pool.query(
-        `INSERT INTO ${tableFor(role)} (name, email, password)
+        `INSERT INTO ${table} (name, email, password)
          VALUES ($1, $2, $3)
          RETURNING id, name, email, created_at`,
         [name, email, password]
     );
-    return result.rows[0];
+
+    return {
+        ...result.rows[0],
+        role
+    };
 };
 
-// Email is compared without caring about upper/lower case
+// Find a user by email
 export const findUserByEmail = async (email, role) => {
+    const table = tableFor(role);
+
     const result = await pool.query(
-        `SELECT * FROM ${tableFor(role)} WHERE LOWER(email) = LOWER($1)`,
+        `SELECT id, name, email, password, created_at
+         FROM ${table}
+         WHERE email = $1`,
         [email]
     );
-    return result.rows[0];
+
+    if (!result.rows[0]) return null;
+
+    return {
+        ...result.rows[0],
+        role
+    };
 };
 
+// Find a user by ID
 export const findUserById = async (id, role) => {
+    const table = tableFor(role);
+
     const result = await pool.query(
-        `SELECT id, name, email, created_at FROM ${tableFor(role)} WHERE id = $1`,
+        `SELECT id, name, email, created_at
+         FROM ${table}
+         WHERE id = $1`,
         [id]
     );
-    return result.rows[0];
+
+    if (!result.rows[0]) return null;
+
+    return {
+        ...result.rows[0],
+        role
+    };
 };
