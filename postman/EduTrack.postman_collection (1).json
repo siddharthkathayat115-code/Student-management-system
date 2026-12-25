@@ -1,0 +1,432 @@
+{
+ "info": {
+  "name": "EduTrack",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{token}}"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8000/api"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Register",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/auth/register",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "name",
+       "type": "text",
+       "value": "Test Student"
+      },
+      {
+       "key": "email",
+       "type": "text",
+       "value": "test@example.com"
+      },
+      {
+       "key": "password",
+       "type": "text",
+       "value": "test123"
+      },
+      {
+       "key": "profilePicture",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Login admin (run before admin requests)",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"admin@example.com\", \"password\": \"admin123\", \"role\": \"admin\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('token', pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Login student (run before student requests)",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"test@example.com\", \"password\": \"test123\", \"role\": \"student\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('token', pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "My profile",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/auth/me"
+   }
+  },
+  {
+   "name": "Change picture",
+   "request": {
+    "method": "PATCH",
+    "header": [],
+    "url": "{{base}}/auth/me/profile-picture",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "profilePicture",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Logout",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/auth/logout"
+   }
+  },
+  {
+   "name": "Dashboard",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/dashboard"
+   }
+  },
+  {
+   "name": "List students",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/students"
+   }
+  },
+  {
+   "name": "Get student",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/students/1"
+   }
+  },
+  {
+   "name": "Create student",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/students",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "name",
+       "type": "text",
+       "value": "Test Student"
+      },
+      {
+       "key": "email",
+       "type": "text",
+       "value": "two@example.com"
+      },
+      {
+       "key": "password",
+       "type": "text",
+       "value": "test123"
+      },
+      {
+       "key": "profilePicture",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Update student",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/students/1",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"New Name\", \"email\": \"test@example.com\", \"phone\": \"9800000000\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Delete student",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/students/2"
+   }
+  },
+  {
+   "name": "List courses",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/courses"
+   }
+  },
+  {
+   "name": "Get course",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/courses/1"
+   }
+  },
+  {
+   "name": "Create course",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/courses",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"course_name\": \"Web Development\", \"course_code\": \"ST5007\", \"description\": \"Test\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "Update course",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/courses/1",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"course_name\": \"Web Development\", \"course_code\": \"ST5007\", \"description\": \"Test\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "List assignments",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/assignments"
+   }
+  },
+  {
+   "name": "Create assignment",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/assignments",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "course_id",
+       "type": "text",
+       "value": "1"
+      },
+      {
+       "key": "title",
+       "type": "text",
+       "value": "Coursework 1"
+      },
+      {
+       "key": "due_date",
+       "type": "text",
+       "value": "2027-01-15"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Update assignment",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/assignments/1",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "course_id",
+       "type": "text",
+       "value": "1"
+      },
+      {
+       "key": "title",
+       "type": "text",
+       "value": "Coursework 1"
+      },
+      {
+       "key": "due_date",
+       "type": "text",
+       "value": "2027-01-15"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Create submission",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/assignments/1/submission",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "submission_text",
+       "type": "text",
+       "value": "Done"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "List submissions",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/submissions"
+   }
+  },
+  {
+   "name": "Update submission",
+   "request": {
+    "method": "PUT",
+    "header": [],
+    "url": "{{base}}/submissions/1",
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "submission_text",
+       "type": "text",
+       "value": "Revised"
+      },
+      {
+       "key": "file",
+       "type": "file",
+       "src": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Delete submission",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/submissions/1"
+   }
+  },
+  {
+   "name": "Delete assignment",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/assignments/1"
+   }
+  },
+  {
+   "name": "Delete course",
+   "request": {
+    "method": "DELETE",
+    "header": [],
+    "url": "{{base}}/courses/1"
+   }
+  }
+ ]
+}
